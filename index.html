@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Stone India | Indiranagar, Bangalore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+html{scroll-behavior:smooth;}
+:root{
+  --bg:#050504;--bg2:#0a0906;--bg3:#0f0d08;
+  --surface:#121008;--surface2:#1a1710;
+  --ember:#d4601a;--ember2:#e8803a;--ember3:#f5a060;
+  --ember-dim:rgba(212,96,26,.16);--ember-glow:rgba(212,96,26,.35);
+  --gold:#c9a84c;--gold2:#e2c47a;--gold-dim:rgba(201,168,76,.12);
+  --cream:#f0ead8;--cream2:#c8bfa8;--cream3:#8a8272;
+  --muted:#5a5448;--divider:rgba(240,234,216,.06);--divider2:rgba(240,234,216,.12);
+  --glass:rgba(8,7,5,.88);--red:#e05252;--green:#4ade80;
+}
+body{background:var(--bg);color:var(--cream);font-family:'Outfit',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* ══ CURSOR ══ */
+#cursor-dot{position:fixed;width:5px;height:5px;background:var(--ember2);border-radius:50%;pointer-events:none;z-index:10001;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;}
+#cursor-ring{position:fixed;width:38px;height:38px;border:1px solid var(--ember-glow);border-radius:50%;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);transition:width .35s cubic-bezier(.16,1,.3,1),height .35s cubic-bezier(.16,1,.3,1),border-color .3s,opacity .3s;}
+body.cur-hover #cursor-dot{width:8px;height:8px;background:var(--gold);}
+body.cur-hover #cursor-ring{width:58px;height:58px;border-color:rgba(201,168,76,.5);}
+body.cur-active #cursor-dot{width:4px;height:4px;}
+body.cur-active #cursor-ring{width:28px;height:28px;}
+
+/* ══ FIRE CANVAS ══ */
+#fire-canvas{position:fixed;inset:0;pointer-events:none;z-index:9999;}
+
+/* ══ NOISE ══ */
+body::before{content:'';position:fixed;inset:0;z-index:10002;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ══ LOADER ══ */
+#loader{position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;transition:opacity 1.2s ease,visibility 1.2s;}
+#loader.out{opacity:0;visibility:hidden;}
+.loader-brand{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,6vw,3.5rem);font-weight:300;letter-spacing:.18em;color:var(--cream);opacity:0;animation:fadeUp .9s .3s forwards;}
+.loader-sub{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.28em;color:var(--ember);text-transform:uppercase;opacity:0;animation:fadeUp .9s .6s forwards;}
+.loader-bar-wrap{width:220px;height:1px;background:rgba(255,255,255,.06);overflow:hidden;}
+.loader-bar{height:100%;background:linear-gradient(90deg,var(--ember),var(--ember3));width:0;animation:loadBar 2s .4s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes loadBar{to{width:100%;}}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;width:100%;padding:1.4rem 5vw;display:flex;justify-content:space-between;align-items:center;z-index:5000;background:var(--glass);backdrop-filter:blur(24px);border-bottom:1px solid var(--divider);transition:padding .4s;}
+nav.compact{padding:1rem 5vw;}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-weight:300;letter-spacing:.22em;font-size:1.15rem;cursor:none;color:var(--cream);transition:color .3s;}
+.nav-logo:hover{color:var(--ember2);}
+.nav-links{display:flex;align-items:center;gap:.25rem;}
+.nav-link{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cream3);cursor:none;padding:.55rem 1rem;transition:color .3s,background .3s;position:relative;}
+.nav-link::after{content:'';position:absolute;bottom:0;left:50%;right:50%;height:1px;background:var(--ember);transition:left .3s,right .3s;}
+.nav-link:hover{color:var(--cream);}
+.nav-link:hover::after{left:1rem;right:1rem;}
+.cart-nav{display:flex;align-items:center;gap:.6rem;background:var(--ember-dim);border:1px solid rgba(212,96,26,.3);color:var(--ember2);font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;padding:.55rem 1.2rem;cursor:none;transition:all .3s;}
+.cart-nav:hover{background:rgba(212,96,26,.25);border-color:rgba(212,96,26,.5);}
+.cart-bubble{background:var(--ember);color:#fff;border-radius:50%;width:17px;height:17px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;transition:transform .3s;}
+.cart-bubble.pop{animation:cartPop .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes cartPop{0%,100%{transform:scale(1);}55%{transform:scale(1.6);}}
+
+/* ══ HERO ══ */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:12vh 5vw 8vh;}
+.hero-bg-ring{position:absolute;border-radius:50%;border:1px solid rgba(212,96,26,.06);top:50%;left:50%;transform:translate(-50%,-50%);animation:ringPulse 8s ease infinite;}
+.hero-bg-ring:nth-child(1){width:600px;height:600px;animation-delay:0s;}
+.hero-bg-ring:nth-child(2){width:900px;height:900px;animation-delay:2s;}
+.hero-bg-ring:nth-child(3){width:1200px;height:1200px;animation-delay:4s;}
+@keyframes ringPulse{0%,100%{opacity:.4;}50%{opacity:.12;}}
+.hero-glow{position:absolute;bottom:-20%;left:50%;transform:translateX(-50%);width:60vw;height:40vh;background:radial-gradient(ellipse,rgba(212,96,26,.14) 0%,transparent 70%);animation:glowBreathe 5s ease infinite;}
+@keyframes glowBreathe{0%,100%{opacity:.6;transform:translateX(-50%) scaleY(1);}50%{opacity:1;transform:translateX(-50%) scaleY(1.2);}}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.32em;text-transform:uppercase;color:var(--ember2);margin-bottom:2.5rem;display:flex;align-items:center;gap:1.25rem;justify-content:center;opacity:0;animation:fadeUp .9s .5s forwards;}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:32px;height:1px;background:var(--ember);}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(5rem,14vw,13rem);line-height:.85;font-weight:300;letter-spacing:-.01em;opacity:0;animation:fadeUp .9s .7s forwards;}
+.hero-title em{font-style:italic;color:var(--ember2);}
+.hero-sub{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-top:2.5rem;opacity:0;animation:fadeUp .9s .9s forwards;}
+.hero-actions{display:flex;gap:1.5rem;justify-content:center;margin-top:3.5rem;opacity:0;animation:fadeUp .9s 1.1s forwards;flex-wrap:wrap;}
+.btn-fire{display:inline-flex;align-items:center;gap:.8rem;background:var(--ember);color:#fff;font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;padding:1rem 2.2rem;cursor:none;border:none;transition:all .35s;position:relative;overflow:hidden;}
+.btn-fire::before{content:'';position:absolute;inset:0;background:var(--ember2);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1);}
+.btn-fire:hover::before{transform:scaleX(1);}
+.btn-fire span{position:relative;z-index:1;}
+.btn-ghost{display:inline-flex;align-items:center;gap:.8rem;background:transparent;color:var(--cream2);border:1px solid var(--divider2);font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;padding:1rem 2.2rem;cursor:none;transition:all .3s;}
+.btn-ghost:hover{border-color:var(--ember);color:var(--ember2);}
+.hero-scroll{position:absolute;bottom:3.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.75rem;opacity:0;animation:fadeIn 1s 2s forwards;}
+.scroll-track{width:1px;height:60px;background:linear-gradient(to bottom,transparent,var(--ember));animation:scrollAnim 2.2s ease-in-out infinite;}
+.scroll-lbl{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;}
+@keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+@keyframes fadeIn{to{opacity:1;}}
+
+/* ══ SHARED SECTION ══ */
+.section{padding:10vh 5vw;border-bottom:1px solid var(--divider);}
+.s-eyebrow{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ember);display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;}
+.s-eyebrow::before{content:'';width:26px;height:1px;background:var(--ember);}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4.5vw,4rem);font-weight:300;line-height:1.05;}
+.s-title em{font-style:italic;color:var(--ember2);}
+
+/* ══ REVEAL ══ */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(-28px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+.reveal-l.in{opacity:1;transform:translateX(0);}
+.reveal-r{opacity:0;transform:translateX(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+.reveal-r.in{opacity:1;transform:translateX(0);}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}.d5{transition-delay:.5s;}
+
+/* ══ STATS STRIP ══ */
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--divider);background:var(--bg2);}
+.stat-cell{padding:2.5rem;text-align:center;border-right:1px solid var(--divider);transition:background .3s;cursor:none;}
+.stat-cell:last-child{border-right:none;}
+.stat-cell:hover{background:var(--surface);}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;color:var(--ember2);display:block;line-height:1;}
+.stat-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:.5rem;}
+
+/* ══ MENU ══ */
+.menu-filter-bar{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-bottom:4rem;}
+.filter-btn{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:1px solid var(--divider2);color:var(--cream3);padding:.55rem 1.4rem;cursor:none;transition:all .3s;}
+.filter-btn:hover{border-color:rgba(212,96,26,.4);color:var(--cream);}
+.filter-btn.active{background:var(--ember-dim);border-color:rgba(212,96,26,.5);color:var(--ember2);}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5px;}
+
+/* CARD */
+.food-card{background:var(--surface);border:1px solid var(--divider);overflow:hidden;position:relative;transition:border-color .4s;cursor:none;}
+.food-card:hover{border-color:rgba(212,96,26,.4);}
+.food-card.hidden{display:none;}
+.card-img-wrap{width:100%;aspect-ratio:4/3;overflow:hidden;position:relative;}
+.card-img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.85) saturate(.8);transition:filter .7s,transform .7s;}
+.food-card:hover .card-img{filter:brightness(1) saturate(1.1);transform:scale(1.06);}
+.card-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,5,4,.95) 0%,rgba(5,5,4,.2) 50%,transparent 100%);}
+.card-badges{position:absolute;top:1rem;left:1rem;display:flex;gap:.4rem;flex-wrap:wrap;}
+.cbadge{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;padding:.28rem .65rem;border-radius:2px;}
+.cb-veg{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.25);}
+.cb-nonveg{background:rgba(212,96,26,.14);color:var(--ember2);border:1px solid rgba(212,96,26,.28);}
+.cb-chef{background:rgba(201,168,76,.12);color:var(--gold);border:1px solid rgba(201,168,76,.25);}
+.cb-spicy{background:rgba(224,82,82,.12);color:#e87878;border:1px solid rgba(224,82,82,.25);}
+.cb-new{background:rgba(99,179,237,.12);color:#90cdf4;border:1px solid rgba(99,179,237,.25);}
+.card-price-pill{position:absolute;bottom:1rem;right:1rem;background:rgba(5,5,4,.85);border:1px solid var(--divider2);font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:500;color:var(--gold2);padding:.3rem .8rem;backdrop-filter:blur(6px);}
+.card-body{padding:1.5rem 1.75rem 1.75rem;}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;margin-bottom:.45rem;transition:color .3s;}
+.food-card:hover .card-name{color:var(--ember2);}
+.card-desc{font-family:'Cormorant Garamond',serif;font-size:.9rem;font-style:italic;color:var(--cream3);line-height:1.75;margin-bottom:.85rem;}
+.card-meta{display:flex;gap:1.25rem;margin-bottom:1.25rem;flex-wrap:wrap;}
+.card-meta-chip{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.4rem;}
+.card-meta-chip svg{width:10px;height:10px;opacity:.6;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.card-price-group .price{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:500;color:var(--cream);}
+.card-price-group .gst{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:.1rem;}
+.add-btn{display:flex;align-items:center;gap:.55rem;background:transparent;border:1px solid var(--divider2);color:var(--cream2);font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;padding:.6rem 1.1rem;cursor:none;transition:all .3s;white-space:nowrap;}
+.add-btn:hover{background:var(--ember-dim);border-color:rgba(212,96,26,.45);color:var(--ember2);}
+.add-btn.in-cart{background:var(--ember-dim);border-color:rgba(212,96,26,.6);color:var(--ember2);}
+.add-btn svg{width:12px;height:12px;transition:transform .3s;}
+.add-btn:hover svg,.add-btn.in-cart svg{transform:rotate(45deg);}
+.qty-wrap{display:none;align-items:center;gap:.5rem;}
+.qty-wrap.show{display:flex;}
+.qty-btn{width:28px;height:28px;background:var(--bg3);border:1px solid var(--divider2);color:var(--cream2);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;}
+.qty-btn:hover{background:var(--ember-dim);border-color:rgba(212,96,26,.4);color:var(--ember2);}
+.qty-n{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--cream);min-width:18px;text-align:center;}
+
+/* ══ FEATURED ══ */
+.featured-wrap{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--divider);background:var(--surface);margin-bottom:1.5px;overflow:hidden;}
+.featured-img-side{position:relative;overflow:hidden;min-height:440px;}
+.featured-img{width:100%;height:100%;object-fit:cover;filter:brightness(.75) saturate(.8);transition:filter .8s,transform .8s;}
+.featured-wrap:hover .featured-img{filter:brightness(.9) saturate(1);transform:scale(1.04);}
+.featured-img-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(5,5,4,.6),transparent 60%);}
+.featured-info{padding:3rem 3.5rem;display:flex;flex-direction:column;justify-content:center;}
+.f-badge{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ember);border:1px solid rgba(212,96,26,.3);padding:.35rem .85rem;display:inline-block;margin-bottom:2rem;background:var(--ember-dim);}
+.f-name{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,3rem);font-weight:300;line-height:1.1;margin-bottom:1rem;}
+.f-name em{font-style:italic;color:var(--ember2);}
+.f-desc{font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:var(--cream3);line-height:1.8;margin-bottom:2rem;}
+.f-metas{display:flex;gap:2.5rem;margin-bottom:2.5rem;}
+.f-meta-v .num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--gold);display:block;}
+.f-meta-v .lbl{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
+.f-price{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:500;color:var(--cream);display:inline-flex;align-items:baseline;gap:.5rem;}
+.f-price .gst-note{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;}
+
+/* ══ STAY ══ */
+.stay-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.stay-img{width:100%;aspect-ratio:16/9;object-fit:cover;filter:brightness(.8) saturate(.75);transition:filter .6s;}
+.stay-img:hover{filter:brightness(.95) saturate(1);}
+.amenity-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:1.5px;background:var(--divider);}
+.amenity-cell{background:var(--surface);padding:1.5rem 1rem;text-align:center;transition:background .3s,transform .3s;cursor:none;}
+.amenity-cell:hover{background:var(--surface2);transform:translateY(-2px);}
+.amenity-icon{font-size:1.5rem;margin-bottom:.6rem;display:block;}
+.amenity-title{font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--gold);font-weight:400;letter-spacing:.05em;}
+.amenity-sub{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:.3rem;}
+.stay-info h3{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;margin-bottom:1.5rem;line-height:1.15;}
+.stay-info h3 em{font-style:italic;color:var(--gold2);}
+.stay-info p{color:var(--cream3);line-height:1.85;font-size:.9rem;margin-bottom:2rem;}
+.stay-info .rate{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--gold);margin-bottom:2rem;}
+.stay-info .rate small{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;vertical-align:middle;margin-left:.4rem;}
+
+/* ══ EXPLORE MAP ══ */
+.map-container{width:100%;height:460px;border:1px solid var(--divider);overflow:hidden;position:relative;}
+.map-container iframe{width:100%;height:100%;border:0;filter:invert(92%) hue-rotate(180deg) saturate(.9) brightness(.9);}
+.map-overlay-corner{position:absolute;top:1.25rem;left:1.25rem;background:rgba(5,5,4,.88);border:1px solid var(--divider2);padding:.75rem 1.1rem;backdrop-filter:blur(10px);}
+.map-overlay-corner p{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--ember);text-transform:uppercase;}
+.map-overlay-corner h4{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--cream);margin-top:.2rem;}
+.spot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5px;margin-top:1.5px;}
+.spot-card{background:var(--surface);border:1px solid var(--divider);padding:1.75rem 1.5rem;cursor:none;transition:all .35s;position:relative;overflow:hidden;}
+.spot-card::before{content:'';position:absolute;inset:0;background:var(--ember);transform:scaleY(0);transform-origin:bottom;transition:transform .4s cubic-bezier(.16,1,.3,1);}
+.spot-card:hover::before{transform:scaleY(1);}
+.spot-dist{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--ember2);position:relative;z-index:1;transition:color .3s;}
+.spot-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;position:relative;z-index:1;margin-top:.5rem;transition:color .3s;}
+.spot-card:hover .spot-dist,.spot-card:hover .spot-name{color:#fff;}
+.spot-icon{position:absolute;bottom:1.25rem;right:1.25rem;font-size:1.5rem;opacity:.25;z-index:1;transition:opacity .3s;}
+.spot-card:hover .spot-icon{opacity:.7;}
+
+/* ══ CART DRAWER ══ */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:5999;opacity:0;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(6px);}
+.drawer-overlay.open{opacity:1;pointer-events:all;}
+.drawer{position:fixed;top:0;right:-520px;width:480px;max-width:100vw;height:100vh;background:var(--bg2);border-left:1px solid var(--divider);z-index:6000;display:flex;flex-direction:column;transition:right .55s cubic-bezier(.16,1,.3,1);}
+.drawer.open{right:0;}
+.drawer-header{padding:1.75rem 2rem;border-bottom:1px solid var(--divider);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.drawer-title{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:300;}
+.drawer-close{width:36px;height:36px;background:none;border:1px solid var(--divider2);color:var(--cream3);display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;}
+.drawer-close:hover{border-color:var(--ember);color:var(--ember2);}
+.drawer-body{flex:1;overflow-y:auto;padding:1.5rem 2rem;scrollbar-width:thin;scrollbar-color:var(--surface) transparent;}
+.cart-empty-state{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:2rem;}
+.cart-empty-icon{font-size:3rem;opacity:.22;}
+.cart-empty-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;font-style:italic;color:var(--cream3);}
+.cart-empty-sub{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+.cart-item{display:flex;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--divider);animation:slideIn .35s cubic-bezier(.16,1,.3,1);}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+.ci-thumb{width:54px;height:54px;object-fit:cover;border:1px solid var(--divider);flex-shrink:0;filter:brightness(.8);}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-size:.88rem;font-weight:500;margin-bottom:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-price{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--ember2);}
+.ci-controls{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;}
+.ci-q-btn{width:24px;height:24px;background:var(--surface);border:1px solid var(--divider);color:var(--cream);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;}
+.ci-q-btn:hover{background:var(--ember-dim);border-color:rgba(212,96,26,.3);}
+.ci-qty{font-family:'DM Mono',monospace;font-size:.7rem;min-width:18px;text-align:center;}
+.ci-remove{background:none;border:none;color:var(--muted);cursor:none;font-size:.72rem;margin-left:.5rem;transition:color .2s;}
+.ci-remove:hover{color:var(--red);}
+.drawer-footer{padding:1.5rem 2rem;border-top:1px solid var(--divider);flex-shrink:0;}
+.price-row{display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;font-size:.88rem;}
+.price-row .lbl{color:var(--cream3);}
+.price-row .val{font-family:'Cormorant Garamond',serif;font-size:1rem;}
+.price-total{display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-top:1px solid var(--divider);margin:1rem 0;}
+.price-total .lbl{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;color:var(--cream2);}
+.price-total .val{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:500;color:var(--ember2);}
+.checkout-btn{width:100%;background:var(--ember);border:none;color:#fff;font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;padding:1.1rem;cursor:none;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:.75rem;position:relative;overflow:hidden;}
+.checkout-btn::before{content:'';position:absolute;inset:0;background:var(--ember2);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1);}
+.checkout-btn:hover::before{transform:scaleX(1);}
+.checkout-btn span{position:relative;z-index:1;}
+.checkout-btn:disabled{background:var(--surface);color:var(--muted);cursor:not-allowed;}
+.checkout-btn:disabled::before{display:none;}
+.cart-notice{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:.9rem;}
+
+/* ══ CARD ANIMATION (filter re-render) ══ */
+@keyframes cardIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.card-anim{animation:cardIn .45s cubic-bezier(.16,1,.3,1) both;}
+
+/* ══ RESERVATION MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:7000;opacity:0;pointer-events:none;transition:opacity .4s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{width:580px;max-width:94vw;max-height:90vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--divider2);position:relative;transform:scale(.94) translateY(20px);transition:transform .45s cubic-bezier(.16,1,.3,1);scrollbar-width:thin;}
+.modal-overlay.open .modal{transform:scale(1) translateY(0);}
+.modal-head{padding:2.25rem 2.5rem 1.5rem;border-bottom:1px solid var(--divider);position:sticky;top:0;background:var(--bg2);z-index:1;}
+.modal-close{position:absolute;top:1.5rem;right:1.5rem;width:34px;height:34px;background:none;border:1px solid var(--divider2);color:var(--cream3);display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;}
+.modal-close:hover{border-color:var(--ember);color:var(--ember2);}
+.modal-body{padding:2rem 2.5rem 2.5rem;}
+.step-dots{display:flex;align-items:center;gap:.75rem;margin-bottom:2rem;}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--divider2);transition:background .4s,transform .4s;}
+.sdot.on{background:var(--ember);transform:scale(1.3);}
+.sline{flex:1;height:1px;background:var(--divider);}
+.step-lbl{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.form-step{display:none;}
+.form-step.active{display:block;}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;}
+.f-group{display:flex;flex-direction:column;gap:.5rem;}
+.f-group.full{grid-column:span 2;}
+.f-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.f-input,.f-select,.f-textarea{background:var(--surface);border:1px solid var(--divider);color:var(--cream);font-family:'Outfit',sans-serif;font-size:.9rem;padding:.8rem 1rem;outline:none;transition:border-color .3s;width:100%;}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:rgba(212,96,26,.5);}
+.f-input::placeholder,.f-textarea::placeholder{color:var(--muted);}
+.f-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6355' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;}
+.f-select option{background:var(--bg2);}
+.f-textarea{resize:none;height:90px;}
+.date-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.45rem;margin-bottom:1.25rem;}
+.date-btn{background:var(--surface);border:1px solid var(--divider);color:var(--cream2);font-family:'DM Mono',monospace;font-size:.58rem;padding:.55rem .2rem;text-align:center;cursor:none;transition:all .25s;display:flex;flex-direction:column;align-items:center;gap:.2rem;}
+.date-btn:hover:not(.disabled){border-color:rgba(212,96,26,.4);color:var(--cream);}
+.date-btn.sel{background:var(--ember-dim);border-color:rgba(212,96,26,.55);color:var(--ember2);}
+.date-btn.disabled{opacity:.28;pointer-events:none;}
+.date-day{font-size:6.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+.date-num{font-size:13px;}
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:1.25rem;}
+.time-btn{background:var(--surface);border:1px solid var(--divider);color:var(--cream2);font-family:'DM Mono',monospace;font-size:.6rem;padding:.6rem;text-align:center;cursor:none;transition:all .25s;}
+.time-btn:hover:not(.disabled){border-color:rgba(212,96,26,.4);color:var(--cream);}
+.time-btn.sel{background:var(--ember-dim);border-color:rgba(212,96,26,.55);color:var(--ember2);}
+.time-btn.disabled{opacity:.28;pointer-events:none;text-decoration:line-through;}
+.step-nav{display:flex;gap:1rem;margin-top:1.75rem;}
+.s-next{background:var(--ember);border:none;color:#fff;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;padding:.85rem 1.75rem;cursor:none;transition:all .3s;flex:1;position:relative;overflow:hidden;}
+.s-next::before{content:'';position:absolute;inset:0;background:var(--ember2);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.16,1,.3,1);}
+.s-next:hover::before{transform:scaleX(1);}
+.s-next span{position:relative;z-index:1;}
+.s-back{background:none;border:1px solid var(--divider2);color:var(--muted);font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;padding:.85rem 1.25rem;cursor:none;transition:all .3s;}
+.s-back:hover{border-color:var(--divider2);color:var(--cream2);}
+.booking-summary-box{background:var(--surface);border:1px solid var(--divider);padding:1.25rem;margin-bottom:1.5rem;}
+.bsb-label{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
+.bsb-val{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--cream2);line-height:1.7;}
+.success-pane{text-align:center;padding:3rem 1rem;display:none;}
+.success-pane.show{display:block;}
+.success-check{width:66px;height:66px;border-radius:50%;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:1.6rem;}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;margin-bottom:.75rem;}
+.success-sub{font-family:'Cormorant Garamond',serif;font-size:.95rem;font-style:italic;color:var(--cream3);line-height:1.8;}
+.success-ref{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);margin-top:1.25rem;}
+
+/* ══ INQUIRY MODAL ══ */
+.inquiry-modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:7001;opacity:0;pointer-events:none;transition:opacity .4s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px);}
+.inquiry-modal.open{opacity:1;pointer-events:all;}
+.inquiry-box{width:560px;max-width:94vw;background:var(--bg2);border:1px solid var(--divider2);padding:3rem;position:relative;transform:scale(.94);transition:transform .45s cubic-bezier(.16,1,.3,1);}
+.inquiry-modal.open .inquiry-box{transform:scale(1);}
+
+/* ══ TOAST ══ */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface2);border:1px solid rgba(212,96,26,.4);padding:.85rem 1.75rem;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--ember2);z-index:9990;opacity:0;transition:all .35s cubic-bezier(.16,1,.3,1);pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:.75rem;backdrop-filter:blur(10px);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.error{border-color:rgba(224,82,82,.4);color:var(--red);}
+
+/* ══ FOOTER ══ */
+footer{padding:7rem 5vw 3rem;background:#000;border-top:1px solid var(--divider);}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;padding-bottom:3rem;border-bottom:1px solid var(--divider);margin-bottom:2.5rem;}
+.footer-brand-name{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;letter-spacing:.12em;margin-bottom:1rem;}
+.footer-brand-name em{font-style:normal;color:var(--ember2);}
+.footer-desc{font-size:.82rem;color:var(--muted);line-height:1.9;margin-bottom:1.5rem;}
+.footer-contact a{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;color:var(--muted);text-decoration:none;display:block;margin-bottom:.5rem;transition:color .3s;cursor:none;}
+.footer-contact a:hover{color:var(--ember2);}
+.f-col-title{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:1.75rem;}
+.f-col-link{font-size:.85rem;color:rgba(240,234,216,.45);display:block;margin-bottom:.85rem;cursor:none;transition:color .3s;text-decoration:none;}
+.f-col-link:hover{color:var(--cream);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.footer-copy{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;}
+.footer-socials{display:flex;gap:1.5rem;}
+.footer-socials a{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;cursor:none;transition:color .3s;}
+.footer-socials a:hover{color:var(--ember2);}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:960px){
+  .stay-grid,.footer-top{grid-template-columns:1fr;}
+  .amenity-row{grid-template-columns:repeat(2,1fr);}
+  .spot-grid{grid-template-columns:1fr 1fr;}
+  .menu-grid{grid-template-columns:1fr;}
+  .featured-wrap{grid-template-columns:1fr;}
+  .featured-img-side{min-height:260px;}
+  .stats-strip{grid-template-columns:repeat(2,1fr);}
+  .nav-links{gap:0;}
+  .hero-title{font-size:clamp(4rem,20vw,13rem);}
+  .date-grid{grid-template-columns:repeat(4,1fr);}
+  .time-grid{grid-template-columns:repeat(3,1fr);}
+  .f-row{grid-template-columns:1fr;}
+  .f-group.full{grid-column:span 1;}
+  .drawer{width:100%;}
+}
+@media(max-width:600px){
+  .stats-strip{grid-template-columns:1fr 1fr;}
+  .spot-grid{grid-template-columns:1fr;}
+  .hero-actions{flex-direction:column;align-items:center;}
+  .menu-filter-bar{gap:.35rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- FIRE CANVAS -->
+<canvas id="fire-canvas"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <p class="loader-brand">Ember &amp; Stone India</p>
+  <p class="loader-sub">Indiranagar, Bangalore · Est. 2018</p>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+  <span id="toast-msg">Added</span>
+</div>
+
+<!-- ══ DRAWER OVERLAY + DRAWER ══ -->
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="drawer" id="cart-drawer">
+  <div class="drawer-header">
+    <h2 class="drawer-title">The <em style="font-style:italic;color:var(--ember2)">Table</em></h2>
+    <button class="drawer-close" id="drawer-close">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cart-body">
+    <div class="cart-empty-state" id="cart-empty">
+      <div class="cart-empty-icon">🍽</div>
+      <p class="cart-empty-title">Your table is empty</p>
+      <p class="cart-empty-sub">Add dishes to begin your order</p>
+    </div>
+  </div>
+  <div class="drawer-footer" id="cart-footer" style="display:none">
+    <div class="price-row"><span class="lbl">Subtotal</span><span class="val" id="d-sub">₹0</span></div>
+    <div class="price-row"><span class="lbl">GST (18%)</span><span class="val" id="d-gst">₹0</span></div>
+    <div class="price-total"><span class="lbl">Total (incl. GST)</span><span class="val" id="d-total">₹0</span></div>
+    <button class="checkout-btn" id="checkout-btn" onclick="placeOrder()">
+      <span>Place Order</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <p class="cart-notice">Pre-order for dine-in · Payment at table · All prices + GST</p>
+  </div>
+</div>
+
+<!-- ══ RESERVATION MODAL ══ -->
+<div class="modal-overlay" id="res-overlay">
+  <div class="modal" id="res-modal">
+    <div class="modal-head">
+      <p class="s-eyebrow" style="margin-bottom:.4rem">Reserve a Table</p>
+      <h2 class="s-title" style="font-size:1.75rem">Book your <em>evening</em></h2>
+      <button class="modal-close" id="res-close">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="step-dots">
+        <div class="sdot on" id="sd1"></div><div class="sline"></div>
+        <div class="sdot" id="sd2"></div><div class="sline"></div>
+        <div class="sdot" id="sd3"></div>
+        <span class="step-lbl" id="step-lbl">Choose Date &amp; Time</span>
+      </div>
+      <!-- Step 1 -->
+      <div class="form-step active" id="rs1">
+        <p class="f-label" style="margin-bottom:.7rem">Select a date</p>
+        <div class="date-grid" id="date-grid"></div>
+        <p class="f-label" style="margin-bottom:.7rem;margin-top:1.25rem">Select a time</p>
+        <div class="time-grid">
+          <button class="time-btn disabled">12:00</button>
+          <button class="time-btn" onclick="pickTime(this)">12:30</button>
+          <button class="time-btn" onclick="pickTime(this)">13:00</button>
+          <button class="time-btn disabled">13:30</button>
+          <button class="time-btn" onclick="pickTime(this)">18:30</button>
+          <button class="time-btn" onclick="pickTime(this)">19:00</button>
+          <button class="time-btn" onclick="pickTime(this)">19:30</button>
+          <button class="time-btn" onclick="pickTime(this)">20:00</button>
+          <button class="time-btn" onclick="pickTime(this)">20:30</button>
+          <button class="time-btn" onclick="pickTime(this)">21:00</button>
+          <button class="time-btn disabled">21:30</button>
+          <button class="time-btn disabled">22:00</button>
+        </div>
+        <div class="step-nav"><button class="s-next" onclick="goStep(2)"><span>Continue →</span></button></div>
+      </div>
+      <!-- Step 2 -->
+      <div class="form-step" id="rs2">
+        <div class="f-row">
+          <div class="f-group"><label class="f-label">Guests</label>
+            <select class="f-select" id="f-guests">
+              <option>1 Guest</option><option selected>2 Guests</option><option>3 Guests</option>
+              <option>4 Guests</option><option>5 Guests</option><option>6 Guests</option><option>7+ (Private)</option>
+            </select>
+          </div>
+          <div class="f-group"><label class="f-label">Occasion</label>
+            <select class="f-select">
+              <option>Regular Dining</option><option>Birthday</option><option>Anniversary</option>
+              <option>Business Dinner</option><option>Proposal</option><option>Family Celebration</option>
+            </select>
+          </div>
+          <div class="f-group full"><label class="f-label">Dietary Requirements</label>
+            <input type="text" class="f-input" placeholder="e.g. Vegan, Jain, Nut allergy…">
+          </div>
+          <div class="f-group full"><label class="f-label">Special Requests</label>
+            <textarea class="f-textarea" placeholder="Window seat, flowers, high chair, surprises…"></textarea>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="s-back" onclick="goStep(1)">← Back</button>
+          <button class="s-next" onclick="goStep(3)"><span>Continue →</span></button>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div class="form-step" id="rs3">
+        <div class="f-row">
+          <div class="f-group"><label class="f-label">First Name</label><input type="text" class="f-input" placeholder="Aryan"></div>
+          <div class="f-group"><label class="f-label">Last Name</label><input type="text" class="f-input" placeholder="Mehta"></div>
+          <div class="f-group"><label class="f-label">Mobile</label><input type="tel" class="f-input" placeholder="+91 98765 43210"></div>
+          <div class="f-group"><label class="f-label">Email</label><input type="email" class="f-input" placeholder="you@email.com"></div>
+        </div>
+        <div class="booking-summary-box">
+          <p class="bsb-label">Booking Summary</p>
+          <p class="bsb-val" id="bsb-val">—</p>
+        </div>
+        <div class="step-nav">
+          <button class="s-back" onclick="goStep(2)">← Back</button>
+          <button class="s-next" onclick="confirmRes()"><span>Confirm Reservation →</span></button>
+        </div>
+      </div>
+      <!-- Success -->
+      <div class="success-pane" id="res-success">
+        <div class="success-check">✓</div>
+        <h3 class="success-title">Reservation <em style="font-style:italic;color:var(--ember2)">confirmed</em></h3>
+        <p class="success-sub">We look forward to welcoming you. A confirmation has been sent to your number. Please arrive 10 minutes early.</p>
+        <p class="success-ref" id="res-ref">REF: ES-XXXXXXXX</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INQUIRY MODAL ══ -->
+<div class="inquiry-modal" id="inq-modal">
+  <div class="inquiry-box">
+    <button class="modal-close" style="position:absolute;top:1.5rem;right:1.5rem" onclick="closeInquiry()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <p class="s-eyebrow" style="margin-bottom:.5rem">Private Inquiry</p>
+    <h2 class="s-title" style="font-size:2rem;margin-bottom:2rem">Let's <em>Talk</em></h2>
+    <form onsubmit="submitInquiry(event)">
+      <div class="f-row">
+        <div class="f-group"><label class="f-label">Full Name</label><input type="text" class="f-input" placeholder="Your name" required></div>
+        <div class="f-group"><label class="f-label">Mobile</label><input type="tel" class="f-input" placeholder="+91 XXXXX XXXXX" required></div>
+        <div class="f-group full"><label class="f-label">Event Type</label>
+          <select class="f-select" id="inq-type">
+            <option value="corporate">Corporate Lunch / Dinner</option>
+            <option value="stay">Stay &amp; Dine Package</option>
+            <option value="wedding">Wedding Reception</option>
+            <option value="private">Private Dining</option>
+          </select>
+        </div>
+        <div class="f-group full"><label class="f-label">Tell us more</label><textarea class="f-textarea" placeholder="Guest count, date preferences, special needs…"></textarea></div>
+      </div>
+      <button type="submit" class="btn-fire" style="width:100%;justify-content:center"><span>Send Request →</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">EMBER &amp; STONE</div>
+  <div class="nav-links">
+    <span class="nav-link" onclick="scrollTo('menu-sec')">Menu</span>
+    <span class="nav-link" onclick="scrollTo('stay-sec')">Stay</span>
+    <span class="nav-link" onclick="scrollTo('explore-sec')">Explore</span>
+    <button class="cart-nav" id="cart-nav-btn" onclick="openDrawer()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Table
+      <span class="cart-bubble" id="cart-count">0</span>
+    </button>
+    <button class="btn-fire" style="font-size:.58rem;padding:.55rem 1.1rem" onclick="openRes()"><span>Reserve</span></button>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-bg-ring"></div>
+  <div class="hero-bg-ring"></div>
+  <div class="hero-bg-ring"></div>
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">Indiranagar, Bangalore · Tamil Nadu Retreat</p>
+  <h1 class="hero-title">Indian<br><em>Hearth</em></h1>
+  <p class="hero-sub">Wood-fired · Farm-sourced · Desi Soul · Est. 2018</p>
+  <div class="hero-actions">
+    <button class="btn-fire" onclick="scrollTo('menu-sec')"><span>Explore Menu</span><span>→</span></button>
+    <button class="btn-ghost" onclick="openRes()">Reserve Tonight</button>
+  </div>
+  <div class="hero-scroll"><div class="scroll-track"></div><span class="scroll-lbl">Scroll</span></div>
+</section>
+
+<!-- ══ STATS ══ -->
+<div class="stats-strip">
+  <div class="stat-cell reveal"><span class="stat-num">8</span><span class="stat-label">Years of Fire</span></div>
+  <div class="stat-cell reveal d1"><span class="stat-num">47</span><span class="stat-label">Seasonal Dishes</span></div>
+  <div class="stat-cell reveal d2"><span class="stat-num">4.9</span><span class="stat-label">Zomato Rating</span></div>
+  <div class="stat-cell reveal d3"><span class="stat-num">50km</span><span class="stat-label">Farm Radius</span></div>
+</div>
+
+<!-- ══ MENU ══ -->
+<section id="menu-sec" class="section">
+  <p class="s-eyebrow reveal">Desi Flame · Spring 2026</p>
+  <h2 class="s-title reveal d1" style="margin-bottom:1rem">The <em>Desi</em> Menu</h2>
+  <p style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--cream3);font-size:1rem;margin-bottom:3.5rem;" class="reveal d2">Every dish born from fire, spice, and a deep respect for Indian terroir.</p>
+
+  <!-- FILTER -->
+  <div class="menu-filter-bar reveal d3">
+    <button class="filter-btn active" data-filter="all">All Dishes</button>
+    <button class="filter-btn" data-filter="veg">Vegetarian</button>
+    <button class="filter-btn" data-filter="nonveg">Non-Veg</button>
+    <button class="filter-btn" data-filter="seafood">Seafood</button>
+    <button class="filter-btn" data-filter="bread">Breads</button>
+    <button class="filter-btn" data-filter="dessert">Desserts</button>
+  </div>
+
+  <!-- FEATURED -->
+  <div class="featured-wrap reveal" id="featured-block">
+    <div class="featured-img-side">
+      <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=900&auto=format&fit=crop&q=75" class="featured-img" alt="Rajasthan Lamb Chops" loading="lazy">
+      <div class="featured-img-overlay"></div>
+    </div>
+    <div class="featured-info">
+      <span class="f-badge">Tonight's Feature · Chef's Signature</span>
+      <h3 class="f-name">Rajasthan Lamb <em>Chops</em></h3>
+      <p class="f-desc">48-hour marinated Rajasthani lamb chops cooked over live coal. Served with laal maas jus, mint chutney, and stone-ground atta roti.</p>
+      <div class="f-metas">
+        <div class="f-meta-v"><span class="num">48h</span><span class="lbl">Marinated</span></div>
+        <div class="f-meta-v"><span class="num">700°</span><span class="lbl">Fired</span></div>
+        <div class="f-meta-v"><span class="num">★4.9</span><span class="lbl">Rated</span></div>
+      </div>
+      <div class="f-price">₹1,450 <span class="gst-note">+ 18% GST</span></div>
+      <div style="display:flex;gap:1rem;margin-top:1.75rem;align-items:center;">
+        <div class="qty-wrap" id="fqty">
+          <button class="qty-btn" onclick="changeFeaturedQty(-1)">−</button>
+          <span class="qty-n" id="fqty-n">1</span>
+          <button class="qty-btn" onclick="changeFeaturedQty(1)">+</button>
+        </div>
+        <button class="add-btn" id="featured-addbtn" onclick="addFeatured()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Add to Table
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU GRID -->
+  <div class="menu-grid" id="menu-grid"></div>
+</section>
+
+<!-- ══ STAY ══ -->
+<section id="stay-sec" class="section">
+  <p class="s-eyebrow reveal">Luxury Haveli</p>
+  <h2 class="s-title reveal d1" style="margin-bottom:3.5rem">Royal <em>Retreat</em></h2>
+  <div class="stay-grid">
+    <div class="reveal-l">
+      <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?w=900&auto=format&fit=crop&q=75" class="stay-img" alt="Luxury Haveli Room" loading="lazy">
+      <div class="amenity-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5px;margin-top:1.5px;">
+        <div class="amenity-cell">
+          <span class="amenity-icon">🚗</span>
+          <div class="amenity-title">Valet</div>
+          <div class="amenity-sub">Lot A &amp; B</div>
+        </div>
+        <div class="amenity-cell">
+          <span class="amenity-icon">♟</span>
+          <div class="amenity-title">Indoor</div>
+          <div class="amenity-sub">Carrom &amp; Chess</div>
+        </div>
+        <div class="amenity-cell">
+          <span class="amenity-icon">🏏</span>
+          <div class="amenity-title">Outdoor</div>
+          <div class="amenity-sub">Kabaddi Court</div>
+        </div>
+        <div class="amenity-cell">
+          <span class="amenity-icon">🪷</span>
+          <div class="amenity-title">Spa</div>
+          <div class="amenity-sub">Ayurvedic</div>
+        </div>
+      </div>
+    </div>
+    <div class="stay-info reveal-r">
+      <h3>The <em>Royal</em> Retreat</h3>
+      <p>Located across our Tamil Nadu estate and Bangalore flagship, our rooms blend Dravidian architecture with modern wood-fired warmth. Stone corridors, handwoven textiles, and candlelit courtyards — perfect for weekend escapes.</p>
+      <div class="rate">₹12,000 <small>/ night · incl. breakfast</small></div>
+      <button class="btn-fire" onclick="openInquiry('stay')"><span>Book a Stay →</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ EXPLORE ══ -->
+<section id="explore-sec" class="section">
+  <p class="s-eyebrow reveal">The Garden City</p>
+  <h2 class="s-title reveal d1" style="margin-bottom:3rem">Explore <em>Bangalore</em></h2>
+  <div class="map-container reveal">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3887.9254332917714!2d77.638703!3d12.971891!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae16a6bb7c59e9%3A0x2424a6e8f490a0f!2sIndiranagar%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1711710000000!5m2!1sen!2sin" allowfullscreen="" loading="lazy"></iframe>
+    <div class="map-overlay-corner">
+      <p>Our Location</p>
+      <h4>Indiranagar, Bangalore</h4>
+    </div>
+  </div>
+  <div class="spot-grid">
+    <div class="spot-card reveal d1"><div class="spot-dist">2.1 KM</div><div class="spot-name">Cubbon Park</div><div class="spot-icon">🌳</div></div>
+    <div class="spot-card reveal d2"><div class="spot-dist">4.5 KM</div><div class="spot-name">Bangalore Palace</div><div class="spot-icon">🏰</div></div>
+    <div class="spot-card reveal d3"><div class="spot-dist">1.2 KM</div><div class="spot-name">100ft Road Shopping</div><div class="spot-icon">🛍</div></div>
+    <div class="spot-card reveal d4"><div class="spot-dist">3.8 KM</div><div class="spot-name">Lalbagh Botanical</div><div class="spot-icon">🌺</div></div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">EMBER <em>&amp;</em> STONE</div>
+      <p class="footer-desc">Wood-fired, farm-sourced Indian cooking in the heart of Indiranagar, Bangalore. Every plate tells a story of soil, spice, and fire.</p>
+      <div class="footer-contact">
+        <a href="mailto:hello@emberstone.in">hello@emberstone.in</a>
+        <a href="tel:+918041235678">+91 80 4123 5678</a>
+        <a href="#">100ft Road, Indiranagar, Bangalore 560038</a>
+      </div>
+    </div>
+    <div>
+      <p class="f-col-title">Hours</p>
+      <p style="font-size:.85rem;color:rgba(240,234,216,.5);line-height:2;">Tue – Sat<br><span style="color:var(--cream2)">12pm – 11:30pm</span></p>
+      <p style="font-size:.85rem;color:rgba(240,234,216,.5);line-height:2;margin-top:.75rem;">Sunday<br><span style="color:var(--cream2)">12pm – 10pm</span></p>
+      <p style="font-size:.85rem;color:var(--ember);margin-top:.75rem;">Monday: Closed</p>
+    </div>
+    <div>
+      <p class="f-col-title">Menu</p>
+      <span class="f-col-link" onclick="scrollTo('menu-sec')">Starters</span>
+      <span class="f-col-link" onclick="scrollTo('menu-sec')">Mains</span>
+      <span class="f-col-link" onclick="scrollTo('menu-sec')">Breads &amp; Sides</span>
+      <span class="f-col-link" onclick="scrollTo('menu-sec')">Desserts</span>
+    </div>
+    <div>
+      <p class="f-col-title">Private Events</p>
+      <span class="f-col-link" onclick="openInquiry('corporate')">Corporate Lunches</span>
+      <span class="f-col-link" onclick="openInquiry('wedding')">Wedding Receptions</span>
+      <span class="f-col-link" onclick="openInquiry('private')">Private Dining</span>
+      <span class="f-col-link" onclick="openInquiry('stay')">Stay &amp; Dine</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 Ember &amp; Stone India · All prices + GST · 10% service charge applies</p>
+    <div class="footer-socials">
+      <a href="#">Instagram</a><a href="#">Zomato</a><a href="#">Google</a><a href="#">Swiggy</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ══ MENU DATA — verified Unsplash food images ══
+const menuItems = [
+  {id:1, name:"Smoked Paneer Tikka", price:650, cat:"veg", spice:2, time:"20 min", badges:["veg","chef"],
+   desc:"Amritsari-marinated paneer, smoked mustard oil, pickled onion, mint chutney",
+   img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600&auto=format&fit=crop&q=75"},
+  {id:2, name:"Wood-Fired Jackfruit Haleem", price:850, cat:"veg", spice:3, time:"30 min", badges:["veg","new"],
+   desc:"Young jackfruit slow-cooked in Mughal spices, fried onion, saffron cream, crispy shallots",
+   img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&auto=format&fit=crop&q=75"},
+  {id:3, name:"Malabar Prawns over Coal", price:1100, cat:"seafood", spice:3, time:"25 min", badges:["nonveg","chef"],
+   desc:"Kerala tiger prawns, coconut-turmeric marinade, raw mango salsa, curry leaf oil",
+   img:"https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=600&auto=format&fit=crop&q=75"},
+  {id:4, name:"Dal Makhani — 18 Hours", price:780, cat:"veg", spice:1, time:"18 hrs", badges:["veg"],
+   desc:"Black urad and rajma slow-cooked overnight, smoked ghee, hand-churned butter, charcoal cream",
+   img:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600&auto=format&fit=crop&q=75"},
+  {id:5, name:"Goan Fish Curry", price:1250, cat:"seafood", spice:2, time:"20 min", badges:["nonveg","new"],
+   desc:"Wild-caught kingfish, Goan masala coconut base, tamarind, kokum, red Goan rice",
+   img:"https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&auto=format&fit=crop&q=75"},
+  {id:6, name:"Tandoor Chicken Seekh", price:920, cat:"nonveg", spice:3, time:"22 min", badges:["nonveg","spicy"],
+   desc:"Hand-pounded chicken seekh, crispy onion rings, smoke-dried chilli chutney, lemon butter",
+   img:"https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&auto=format&fit=crop&q=75"},
+  {id:7, name:"Missi Roti & Dal Pakwan", price:420, cat:"bread", spice:1, time:"12 min", badges:["veg"],
+   desc:"Stone-ground missi roti, Sindhi dal pakwan, tamarind chutney, raw onion",
+   img:"https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=600&auto=format&fit=crop&q=75"},
+  {id:8, name:"Gulab Jamun Tarte Tatin", price:580, cat:"dessert", spice:0, time:"15 min", badges:["veg","new"],
+   desc:"French tarte tatin technique, rose-water gulab jamun, rabri cream, pistachio tuile",
+   img:"https://images.unsplash.com/photo-1666442813484-e9f4a6132688?w=600&auto=format&fit=crop&q=75"},
+  {id:9, name:"Butter Chicken — Smoked", price:1050, cat:"nonveg", spice:2, time:"25 min", badges:["nonveg","chef"],
+   desc:"48-hour marinated chicken, wood-smoked tomato makhani, fenugreek cream, garlic naan",
+   img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&auto=format&fit=crop&q=75"},
+  {id:10, name:"Masala Chai Panna Cotta", price:490, cat:"dessert", spice:0, time:"10 min", badges:["veg","new"],
+   desc:"Darjeeling chai-infused panna cotta, cardamom caramel, saffron tuile, rose petal dust",
+   img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&auto=format&fit=crop&q=75"},
+  {id:11, name:"Tandoori Garlic Naan", price:180, cat:"bread", spice:0, time:"8 min", badges:["veg"],
+   desc:"Hand-pulled naan, black garlic butter, coriander, smoked in clay tandoor",
+   img:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=75"},
+  {id:12, name:"Kerala Lobster Moilee", price:2200, cat:"seafood", spice:2, time:"30 min", badges:["nonveg","chef"],
+   desc:"Whole lobster in light coconut moilee, curry leaves, green chilli, appam on the side",
+   img:"https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=600&auto=format&fit=crop&q=75"}
+];
+
+// ══ CART STATE ══
+const cart = {};
+let curFilter = 'all';
+
+// ══ FIRE CANVAS ══
+const canvas = document.getElementById('fire-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mouse = {x: window.innerWidth/2, y: window.innerHeight/2};
+let ring = {x: window.innerWidth/2, y: window.innerHeight/2};
+
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+document.addEventListener('mousedown', () => document.body.classList.add('cur-active'));
+document.addEventListener('mouseup', () => document.body.classList.remove('cur-active'));
+
+// interactive cursor hover
+document.addEventListener('mouseover', e => {
+  if(e.target.matches('button,a,.nav-link,.spot-card,.food-card,.amenity-cell,.stat-cell,.filter-btn,.add-btn,.qty-btn,.date-btn,.time-btn,.f-col-link,.cart-nav'))
+    document.body.classList.add('cur-hover');
+  else document.body.classList.remove('cur-hover');
+});
+
+function fireTick(){
+  ring.x += (mouse.x - ring.x) * 0.12;
+  ring.y += (mouse.y - ring.y) * 0.12;
+  const dot = document.getElementById('cursor-dot');
+  const ringEl = document.getElementById('cursor-ring');
+  dot.style.left = mouse.x + 'px'; dot.style.top = mouse.y + 'px';
+  ringEl.style.left = ring.x + 'px'; ringEl.style.top = ring.y + 'px';
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if(Math.random() > 0.25){
+    particles.push({
+      x: mouse.x + (Math.random()-0.5)*6,
+      y: mouse.y + (Math.random()-0.5)*4,
+      vx: (Math.random()-0.5)*0.8,
+      vy: -(Math.random()*2.5+0.5),
+      s: Math.random()*3.5+0.5,
+      life: 120
+    });
+  }
+  for(let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.life -= 3;
+    if(p.life<=0){ particles.splice(i,1); continue; }
+    const a = p.life/180;
+    const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*2);
+    g.addColorStop(0,`rgba(245,160,96,${a})`);
+    g.addColorStop(.5,`rgba(212,96,26,${a*.7})`);
+    g.addColorStop(1,'rgba(212,96,26,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.s*2, 0, Math.PI*2);
+    ctx.fill();
+  }
+  requestAnimationFrame(fireTick);
+}
+
+// ══ RENDER MENU — cards appear immediately with stagger animation ══
+function buildMenuGrid(filter){
+  const grid = document.getElementById('menu-grid');
+  const items = filter === 'all' ? menuItems : menuItems.filter(i => i.cat === filter);
+
+  if(!items.length){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:5rem 2rem;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-style:italic;color:var(--cream3);">No dishes in this category yet</p>
+      <p style="font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:.75rem;">Check back soon</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map((item, idx) => {
+    const badgeHtml = item.badges.map(b => {
+      const cls   = b==='veg'?'cb-veg':b==='nonveg'?'cb-nonveg':b==='chef'?'cb-chef':b==='spicy'?'cb-spicy':'cb-new';
+      const label = b==='veg'?'🟢 Veg':b==='nonveg'?'🔴 Non-Veg':b==='chef'?"Chef's Pick":b==='spicy'?'🌶 Spicy':'✦ New';
+      return `<span class="cbadge ${cls}">${label}</span>`;
+    }).join('');
+    const spiceStr = item.spice > 0 ? '🌶'.repeat(item.spice) : '—';
+    const qtyId    = 'qty-' + item.id;
+    const inCart   = !!cart[item.name];
+    const savedQty = inCart ? cart[item.name].qty : 1;
+    /* stagger each card by 60ms, capped so last card isn't too slow */
+    const delay    = Math.min(idx * 60, 360);
+    const safeImg  = item.img + '&auto=format';
+    const fallback = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=75';
+    return `
+    <div class="food-card card-anim" style="animation-delay:${delay}ms" data-cat="${item.cat}">
+      <div class="card-img-wrap">
+        <img src="${item.img}" class="card-img" alt="${item.name}" loading="lazy"
+             onerror="this.onerror=null;this.src='${fallback}'">
+        <div class="card-img-overlay"></div>
+        <div class="card-badges">${badgeHtml}</div>
+        <div class="card-price-pill">₹${item.price}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${item.name}</div>
+        <p class="card-desc">${item.desc}</p>
+        <div class="card-meta">
+          <span class="card-meta-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${item.time}
+          </span>
+          <span class="card-meta-chip">Heat ${spiceStr}</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price-group">
+            <div class="price">₹${item.price}</div>
+            <div class="gst">+ 18% GST</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.6rem;">
+            <div class="qty-wrap${inCart?' show':''}" id="${qtyId}">
+              <button class="qty-btn" onclick="changeQty(${item.id},'${qtyId}',-1)">−</button>
+              <span class="qty-n" id="${qtyId}-n">${savedQty}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id},'${qtyId}',1)">+</button>
+            </div>
+            <button class="add-btn${inCart?' in-cart':''}" id="addbtn-${item.id}"
+              onclick="addToCart(${item.id},'addbtn-${item.id}','${qtyId}')">
+              ${inCart
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> In Table'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Add'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══ FILTER — rebuild grid, NO revObserve call (cards use card-anim directly) ══
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    curFilter = btn.dataset.filter;
+    buildMenuGrid(curFilter);
+  });
+});
+
+// ══ ADD TO CART — uses item ID for safe lookup ══
+function addToCart(itemId, btnId, qtyId){
+  const item = menuItems.find(i => i.id === itemId);
+  if(!item) return;
+  const qtyEl = document.getElementById(qtyId + '-n');
+  const qty   = qtyEl ? Math.max(1, parseInt(qtyEl.textContent) || 1) : 1;
+  if(cart[item.name]){ cart[item.name].qty += qty; }
+  else { cart[item.name] = {basePrice: item.price, qty, img: item.img}; }
+  const btn = document.getElementById(btnId);
+  if(btn){ btn.classList.add('in-cart'); btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> In Table`; }
+  const qw = document.getElementById(qtyId);
+  if(qw) qw.classList.add('show');
+  renderCart();
+  showToast('🔥 ' + item.name + ' added', false);
+  const cb = document.getElementById('cart-count');
+  cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
+}
+
+function changeQty(itemId, qtyId, delta){
+  const qn = document.getElementById(qtyId + '-n');
+  if(!qn) return;
+  let v = parseInt(qn.textContent) + delta;
+  if(v < 1) v = 1;
+  qn.textContent = v;
+  const item = menuItems.find(i => i.id === itemId);
+  if(item && cart[item.name]){ cart[item.name].qty = v; renderCart(); }
+}
+
+// ══ RENDER CART ══
+function renderCart(){
+  const body = document.getElementById('cart-body');
+  const empty = document.getElementById('cart-empty');
+  const footer = document.getElementById('cart-footer');
+  const keys = Object.keys(cart);
+  if(!keys.length){ empty.style.display='flex'; footer.style.display='none'; body.innerHTML=''; body.appendChild(empty); return; }
+  empty.style.display='none'; footer.style.display='block';
+  body.innerHTML = keys.map(name=>{
+    const {basePrice,qty,img} = cart[name];
+    return `<div class="cart-item">
+      <img src="${img}&w=120&auto=format&fit=crop&q=60" class="ci-thumb" alt="${name}">
+      <div class="ci-info">
+        <div class="ci-name">${name}</div>
+        <div class="ci-price">₹${(basePrice*qty).toLocaleString('en-IN')}</div>
+        <div class="ci-controls">
+          <button class="ci-q-btn" onclick="cartDelta('${name}',-1)">−</button>
+          <span class="ci-qty">${qty}</span>
+          <button class="ci-q-btn" onclick="cartDelta('${name}',1)">+</button>
+          <button class="ci-remove" onclick="cartRemove('${name}')">✕ Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const sub = keys.reduce((s,n)=>s+cart[n].basePrice*cart[n].qty, 0);
+  const gst = Math.round(sub*0.18);
+  const total = sub+gst;
+  document.getElementById('d-sub').textContent = '₹'+sub.toLocaleString('en-IN');
+  document.getElementById('d-gst').textContent = '₹'+gst.toLocaleString('en-IN');
+  document.getElementById('d-total').textContent = '₹'+total.toLocaleString('en-IN');
+  document.getElementById('cart-count').textContent = keys.reduce((s,n)=>s+cart[n].qty,0);
+}
+
+function cartDelta(name,d){ if(cart[name]){ cart[name].qty+=d; if(cart[name].qty<=0) delete cart[name]; renderCart(); } }
+function cartRemove(name){ delete cart[name]; renderCart(); showToast('Removed: '+name, false); }
+
+function placeOrder(){
+  const keys = Object.keys(cart);
+  if(!keys.length){ showToast('Your table is empty — add dishes first', true); return; }
+  showToast('🎉 Order sent to kitchen!', false);
+  setTimeout(()=>{ for(const k in cart) delete cart[k]; renderCart(); closeDrawer(); }, 1200);
+}
+
+// ══ DRAWER ══
+function openDrawer(){ document.getElementById('cart-drawer').classList.add('open'); document.getElementById('drawer-overlay').classList.add('open'); }
+function closeDrawer(){ document.getElementById('cart-drawer').classList.remove('open'); document.getElementById('drawer-overlay').classList.remove('open'); }
+document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+document.getElementById('drawer-overlay').addEventListener('click', closeDrawer);
+
+// ══ RESERVATION ══
+let resStep=1, selDate='', selTime='';
+const stepLabels=['','Choose Date & Time','Guest Details','Your Details'];
+function openRes(){ document.getElementById('res-overlay').classList.add('open'); }
+function closeRes(){ document.getElementById('res-overlay').classList.remove('open'); }
+document.getElementById('res-close').addEventListener('click', closeRes);
+document.getElementById('res-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('res-overlay')) closeRes(); });
+
+function goStep(n){
+  if(n===2 && !selTime){ showToast('Please pick a date and time slot', true); return; }
+  document.getElementById('rs'+resStep).classList.remove('active');
+  resStep=n;
+  document.getElementById('rs'+resStep).classList.add('active');
+  document.getElementById('step-lbl').textContent = stepLabels[n];
+  for(let i=1;i<=3;i++) document.getElementById('sd'+i).classList.toggle('on',i<=n);
+  if(n===3){
+    const g = document.getElementById('f-guests').value;
+    document.getElementById('bsb-val').textContent = `${selDate} at ${selTime} · ${g}`;
+  }
+}
+
+function pickTime(btn){ document.querySelectorAll('.time-btn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); selTime=btn.textContent; }
+
+function confirmRes(){
+  document.getElementById('rs3').style.display='none';
+  document.querySelector('.step-dots').style.display='none';
+  const s = document.getElementById('res-success');
+  s.style.display='block'; s.classList.add('show');
+  document.getElementById('res-ref').textContent='REF: ES-'+Date.now().toString().slice(-8).toUpperCase();
+}
+
+// ══ DATE GRID ══
+const dg = document.getElementById('date-grid');
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const today = new Date();
+for(let i=0;i<14;i++){
+  const d=new Date(today); d.setDate(today.getDate()+i);
+  const btn=document.createElement('button');
+  btn.className='date-btn'+(i===0?' disabled':'');
+  btn.innerHTML=`<span class="date-day">${DAYS[d.getDay()]}</span><span class="date-num">${d.getDate()}</span>`;
+  if(i>0) btn.addEventListener('click',function(){
+    document.querySelectorAll('.date-btn').forEach(b=>b.classList.remove('sel'));
+    this.classList.add('sel');
+    selDate=d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  });
+  dg.appendChild(btn);
+}
+
+// ══ INQUIRY ══
+function openInquiry(type){ const m=document.getElementById('inq-modal'); m.classList.add('open'); document.getElementById('inq-type').value=type; }
+function closeInquiry(){ document.getElementById('inq-modal').classList.remove('open'); }
+document.getElementById('inq-modal').addEventListener('click',e=>{ if(e.target===document.getElementById('inq-modal')) closeInquiry(); });
+function submitInquiry(e){ e.preventDefault(); closeInquiry(); showToast('✓ Inquiry sent — we\'ll call you soon', false); }
+
+// ══ FEATURED DISH — standalone helpers (not in menuItems list) ══
+const FEATURED = {
+  name: 'Rajasthan Lamb Chops',
+  price: 1450,
+  img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&auto=format&fit=crop&q=75'
+};
+function changeFeaturedQty(delta){
+  const qn = document.getElementById('fqty-n');
+  let v = parseInt(qn.textContent) + delta;
+  if(v < 1) v = 1;
+  qn.textContent = v;
+}
+function addFeatured(){
+  const qty = parseInt(document.getElementById('fqty-n').textContent) || 1;
+  const n = FEATURED.name;
+  if(cart[n]){ cart[n].qty += qty; }
+  else { cart[n] = {basePrice: FEATURED.price, qty, img: FEATURED.img}; }
+  const btn = document.getElementById('featured-addbtn');
+  if(btn){ btn.classList.add('in-cart'); btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> In Table`; }
+  document.getElementById('fqty').classList.add('show');
+  renderCart();
+  showToast('🔥 ' + n + ' added', false);
+  const cb = document.getElementById('cart-count');
+  cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
+}
+
+// ══ TOAST ══
+let toastTimer;
+function showToast(msg, isError=false){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.className='toast show'+(isError?' error':'');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ══ SCROLL REVEAL (only for static sections, not filter cards) ══
+function revObserve(){
+  const els = document.querySelectorAll('.reveal,.reveal-l,.reveal-r');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+  },{threshold:.1});
+  els.forEach(el=>obs.observe(el));
+}
+
+// ══ NAV COMPACT ══
+window.addEventListener('scroll',()=>{ document.getElementById('main-nav').classList.toggle('compact',window.scrollY>70); });
+
+// ══ SMOOTH SCROLL ══
+function scrollTo(id){ document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'}); }
+
+// ══ BOOT ══
+window.addEventListener('load',()=>{
+  buildMenuGrid('all');
+  revObserve();
+  fireTick();
+  setTimeout(()=>{
+    const l=document.getElementById('loader');
+    l.classList.add('out');
+    setTimeout(()=>l.remove(),1200);
+  },2200);
+});
+</script>
+</body>
+</html>
